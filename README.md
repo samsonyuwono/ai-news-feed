@@ -103,7 +103,7 @@ Deploying on day one means every later stage ships to a real URL.
 - [ ] **[write]** `git init`, `.gitignore`, folders `client/`, `server/`, `docs/decisions/`.
 - [ ] **[write]** `client/`: Vite (React + TS) rendering "AI News".
 - [ ] **[guided]** `server/`: Express + TS (`tsx` for dev) with `GET /api/health` → `{ ok: true }`.
-- [ ] **[help ok]** `docker-compose.yml` with Postgres for local dev, `.env` and `.env.example`.
+- [x] **[help ok]** Neon Postgres (`dev` branch for local work, `production` for the live app), `.env` and `.env.example`.
 - [ ] **[guided]** `server/db/migrations/001_init.sql`: `sources`, `stories`, `topics`, `story_topics` (users, votes, saves and follows come later).
 - [ ] **[help ok]** A tiny migration runner script, plus a seed of 5–7 topics (LLMs, Agents, Research, Open-source models, Tools, Policy, Industry) with keyword lists.
 - [ ] **[write]** Vite dev proxy `/api` → Express; show the health response in the UI.

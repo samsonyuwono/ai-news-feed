@@ -38,7 +38,7 @@ It should be **realistic**: real data, real login, a public URL. It's built for 
 
 - **Frontend:** Vite + React + TypeScript, React Router, TanStack Query (from stage 4).
 - **Backend:** Node + Express + TypeScript; a separate **ingestion worker** process in the same `server/` codebase.
-- **Database:** Postgres via plain SQL with `pg` (no ORM: the user should see and tune queries). Docker locally, a managed Postgres in production.
+- **Database:** Postgres via plain SQL with `pg` (no ORM: the user should see and tune queries). Managed Postgres on Neon: a `dev` branch for local work and the `production` branch for the live app.
 - **Validation:** zod.
 - **Hosting (Claude's call; check current free tiers before committing):** client as a static site (e.g. Vercel); API + worker + cron on a Node host (e.g. Render or Railway); managed Postgres (e.g. Neon). Any equivalent is fine.
 - **Auth:** GitHub OAuth with server-side sessions in an httpOnly cookie. *(Claude's call: GitHub is the easiest OAuth app to register, and cookie sessions are the interview-friendly default to contrast with JWTs.)*

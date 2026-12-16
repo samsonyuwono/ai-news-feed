@@ -5,8 +5,8 @@ import pg from 'pg'
 const seedsDirectory = path.join(import.meta.dirname, 'seeds')
 
 async function seed() {
-  const databaseUrl = process.env.DATABASE_URL
-  if (!databaseUrl) throw new Error('DATABASE_URL is not set (copy .env.example to .env)')
+  const databaseUrl = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL
+  if (!databaseUrl) throw new Error('DATABASE_URL_UNPOOLED or DATABASE_URL is not set (copy .env.example to .env)')
   const client = new pg.Client({ connectionString: databaseUrl })
   await client.connect()
   try {
