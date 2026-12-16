@@ -20,7 +20,8 @@ function HealthStatus() {
         const data: HealthResponse = await response.json();
         setHealth({ status: "success", data });
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Something went wrong";
+        const message =
+          error instanceof Error ? error.message : "Something went wrong";
         setHealth({ status: "error", message });
       }
     }
