@@ -1,0 +1,14 @@
+-- Stage 0 [guided]: ask Claude to explain the approach, then type it yourself.
+-- Create: sources, stories, topics, story_topics (users, saves, votes, follows come later).
+-- The columns are listed in docs/specs/2026-12-16-ai-news-feed-design.md under "Data model".
+--
+-- Things to decide (and note in docs/decisions/00-stack-and-hosting.md):
+--   * id types: bigint identity vs. uuid
+--   * sources.kind: a CHECK constraint vs. an enum type
+--   * timestamps: timestamptz vs. timestamp
+--   * what happens to stories and story_topics when a source or topic is deleted (ON DELETE ...)
+--
+-- Required by the seed and the ingestion worker:
+--   * topics.slug must be UNIQUE (db/seeds/topics.sql upserts on it)
+--   * stories.canonical_url must be UNIQUE (the upsert target for dedup)
+--   * story_topics needs a primary key on (story_id, topic_id)
