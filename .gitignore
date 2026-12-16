@@ -13,3 +13,4 @@ coverage/
 !.vscode/extensions.json
 .idea/
 .neon
+.vercel

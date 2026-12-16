@@ -1,10 +1,4 @@
-import express from 'express'
-
-const app = express()
-
-app.get('/api/health', (request, response) => {
-  response.json({ ok: true })
-})
+import app from './app.ts'
 
 const port = Number(process.env.PORT || 3001)
 
