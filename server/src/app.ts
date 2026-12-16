@@ -1,9 +1,9 @@
-import express from 'express'
+import express from "express";
 
-const app = express()
+const app = express();
 
-app.get('/api/health', (request, response) => {
-  response.json({ ok: true })
-})
+app.get("/api/health", (request, response) => {
+  response.json({ ok: true });
+});
 
-export default app
+export default app;
