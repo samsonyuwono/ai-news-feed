@@ -123,7 +123,7 @@ Deploying on day one means every later stage ships to a real URL.
 - [x] **[guided]** `server/db/migrations/001_init.sql`: `sources`, `stories`, `topics`, `story_topics` (users, votes, saves and follows come later).
 - [x] **[help ok]** A tiny migration runner script, plus a seed of 5–7 topics (LLMs, Agents, Research, Open-source models, Tools, Policy, Industry) with keyword lists.
 - [x] **[write]** Vite dev proxy `/api` → Express; show the health response in the UI.
-- [ ] **[help ok]** Deploy: one Vercel project running the client and the API as Vercel Services (`vercel.json`), with the Neon `production` branch. Run migrations against production. Set env vars as secrets.
+- [x] **[help ok]** Deploy: one Vercel project running the client and the API as Vercel Services (`vercel.json`), with the Neon `production` branch. Run migrations against production. Set env vars as secrets.
 
 **Done when:** the public URL shows the health response from the production API.
 
