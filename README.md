@@ -8,7 +8,7 @@ I'm building it by hand to practice React + full-stack coding **and** to have re
 - Decision records (interview notes): `docs/decisions/`
 - **Target: MVP live by ~Jan 6, 2027 · Phase 2 by ~Jan 15**
 
-**Stack:** Vite + React + TS · React Router · TanStack Query · Node + Express + TS · ingestion worker · Postgres (`pg`, raw SQL) · zod · Vitest · GitHub OAuth · deployed (e.g. Vercel + Render/Railway + Neon)
+**Stack:** Vite + React + TS · React Router · TanStack Query · Node + Express + TS · ingestion worker · Postgres (`pg`, raw SQL) · zod · Vitest · GitHub OAuth · deployed on Vercel (client + API as Vercel Services, scheduled ingestion) + Neon Postgres
 
 ```
  HN API ─┐
@@ -18,6 +18,22 @@ I'm building it by hand to practice React + full-stack coding **and** to have re
 ```
 
 ---
+
+## Decisions so far
+
+Short log of what was decided and why. The full write-ups, with options and "at scale" answers, go in `docs/decisions/`.
+
+| Decision | Why |
+|---|---|
+| **One repo** (`client/` + `server/`), no workspaces yet | Solo project; a feature changes the migration, API and UI together, so one branch and one commit. The code is still decoupled: the client only talks to the API over HTTP at `/api`. Revisit workspaces if shared types are needed. |
+| **Neon** for Postgres, in development and production. No Docker | Production needed a hosted Postgres anyway, and there was nothing to install. Same SQL and `pg` driver as any Postgres. |
+| **Neon branches:** `dev` for local work (set in `neon.ts` to never expire), `production` for the live app | Schema changes are tried on `dev` first; a bad migration is fixed by resetting `dev` from `production`. Other new branches expire after 7 days. |
+| **Raw SQL migrations** in `server/db/migrations/`, run by a small script that records them in `schema_migrations` | See and tune the real SQL (no ORM). Applied files are never edited; changes go in a new numbered file. |
+| Migrations and seeds use the **direct** connection (`DATABASE_URL_UNPOOLED`); the app uses the **pooled** one (`DATABASE_URL`) | The migration lock and session state don't work through Neon's connection pooler; app queries from many short-lived functions need it. |
+| **Schema basics:** `bigint` identity ids, a `CHECK` constraint for `sources.kind`, `timestamptz`, `ON DELETE CASCADE` from sources and topics | Modern Postgres defaults; time zones stay correct; deleting a source or topic cleans up its stories and tags. |
+| **Everything on Vercel** with **Vercel Services** (Beta): `client` serves the Vite build, `api` runs Express from `server/src/app.ts`, routed by `vercel.json` | One host and one domain: no CORS, simpler cookies in Stage 4, and the client and API deploy and roll back together. Chosen over a static client on Vercel plus an always-on API on Render or Railway. |
+| **`app.ts` / `index.ts` split** in `server/src/` | `app.ts` exports the Express app for Vercel and for supertest; `index.ts` only calls `listen()` for local development. |
+| **Ingestion runs as a Vercel scheduled function** every 15 minutes | Fits the Hobby plan: a 15-minute schedule is allowed, each run lands within a 15-minute window, a run can last up to 5 minutes, and failed runs aren't retried (the next run is the retry). The upsert on `canonical_url` makes repeated or overlapping runs harmless. |
 
 ## How to use this README
 
@@ -100,14 +116,14 @@ About 4.5 weeks, including the holidays.
 
 Deploying on day one means every later stage ships to a real URL.
 
-- [ ] **[write]** `git init`, `.gitignore`, folders `client/`, `server/`, `docs/decisions/`.
-- [ ] **[write]** `client/`: Vite (React + TS) rendering "AI News".
-- [ ] **[guided]** `server/`: Express + TS (`tsx` for dev) with `GET /api/health` → `{ ok: true }`.
-- [ ] **[help ok]** `docker-compose.yml` with Postgres for local dev, `.env` and `.env.example`.
-- [ ] **[guided]** `server/db/migrations/001_init.sql`: `sources`, `stories`, `topics`, `story_topics` (users, votes, saves and follows come later).
-- [ ] **[help ok]** A tiny migration runner script, plus a seed of 5–7 topics (LLMs, Agents, Research, Open-source models, Tools, Policy, Industry) with keyword lists.
-- [ ] **[write]** Vite dev proxy `/api` → Express; show the health response in the UI.
-- [ ] **[help ok]** Deploy: client (static host), API (Node host), managed Postgres. Run migrations against production. Set env vars as secrets.
+- [x] **[write]** `git init`, `.gitignore`, folders `client/`, `server/`, `docs/decisions/`.
+- [x] **[write]** `client/`: Vite (React + TS) rendering "AI News".
+- [x] **[guided]** `server/`: Express + TS (`tsx` for dev) with `GET /api/health` → `{ ok: true }`.
+- [x] **[help ok]** Neon Postgres (`dev` branch for local work, `production` for the live app), `.env` and `.env.example`.
+- [x] **[guided]** `server/db/migrations/001_init.sql`: `sources`, `stories`, `topics`, `story_topics` (users, votes, saves and follows come later).
+- [x] **[help ok]** A tiny migration runner script, plus a seed of 5–7 topics (LLMs, Agents, Research, Open-source models, Tools, Policy, Industry) with keyword lists.
+- [x] **[write]** Vite dev proxy `/api` → Express; show the health response in the UI.
+- [x] **[help ok]** Deploy: one Vercel project running the client and the API as Vercel Services (`vercel.json`), with the Neon `production` branch. Run migrations against production. Set env vars as secrets.
 
 **Done when:** the public URL shows the health response from the production API.
 
@@ -132,7 +148,7 @@ Deploying on day one means every later stage ships to a real URL.
 - [ ] **[write]** Topic tagging: match title/excerpt against each topic's keywords → `story_topics`.
 - [ ] **[guided]** Per-source error handling: one failing source doesn't stop the others. Record `last_status` / `last_error`. Retry with backoff + jitter.
 - [ ] **[guided]** Use `ETag` / `If-Modified-Since` where a source supports them.
-- [ ] **[help ok]** Schedule it: platform cron, or an in-process scheduler every ~15 min.
+- [ ] **[help ok]** Schedule it: a Vercel scheduled function every 15 min (no in-process scheduler: Vercel functions aren't long-lived).
 - [ ] **[guided]** Read API: `GET /api/stories?topic=&limit&offset` (newest first) and `GET /api/topics`.
 - [ ] **[guided]** A consistent error shape `{ error: { code, message } }`. **[guided]** One integration test for `GET /api/stories`.
 

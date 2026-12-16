@@ -38,9 +38,9 @@ It should be **realistic**: real data, real login, a public URL. It's built for 
 
 - **Frontend:** Vite + React + TypeScript, React Router, TanStack Query (from stage 4).
 - **Backend:** Node + Express + TypeScript; a separate **ingestion worker** process in the same `server/` codebase.
-- **Database:** Postgres via plain SQL with `pg` (no ORM: the user should see and tune queries). Docker locally, a managed Postgres in production.
+- **Database:** Postgres via plain SQL with `pg` (no ORM: the user should see and tune queries). Managed Postgres on Neon: a `dev` branch for local work and the `production` branch for the live app.
 - **Validation:** zod.
-- **Hosting (Claude's call; check current free tiers before committing):** client as a static site (e.g. Vercel); API + worker + cron on a Node host (e.g. Render or Railway); managed Postgres (e.g. Neon). Any equivalent is fine.
+- **Hosting:** one Vercel project using Vercel Services (Beta): the Vite client and the Express API deploy together on one domain, and ingestion runs as a Vercel scheduled function. Postgres on Neon. (Decided 2026-12-16 over a static client on Vercel plus an API on Render or Railway; see the README's "Decisions so far".)
 - **Auth:** GitHub OAuth with server-side sessions in an httpOnly cookie. *(Claude's call: GitHub is the easiest OAuth app to register, and cookie sessions are the interview-friendly default to contrast with JWTs.)*
 - **Sources (all free, no key):**
   - Hacker News API, with stories filtered to AI by keyword.
@@ -75,7 +75,7 @@ Dedup v1 removes duplicates by **canonical URL**: lowercase host, strip `utm_*` 
 
 ## Ingestion design
 
-- The worker runs on a schedule (platform cron or an in-process scheduler) and processes enabled sources whose interval has elapsed.
+- The worker runs as a Vercel scheduled function every 15 minutes and processes enabled sources whose interval has elapsed. There's no in-process scheduler, because Vercel functions aren't long-lived.
 - Per source: fetch (use `ETag`/`If-Modified-Since` where supported) → parse → normalize → **idempotent upsert** on `canonical_url` → tag topics → update source status.
 - Failures are recorded per source and don't stop other sources. Retries use exponential backoff + jitter.
 - Per-run caps (e.g. arXiv max N results) protect the upstream APIs and the database.
