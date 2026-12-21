@@ -141,7 +141,7 @@ Deploying on day one means every later stage ships to a real URL.
 
 - [x] **[guided]** A source adapter interface: `fetch(source) → RawItem[]`, then `normalize(raw) → Story`.
 - [x] **[guided]** HN adapter: pull top/new story ids, fetch the items, keep those whose title matches AI keywords.
-- [ ] **[guided]** arXiv adapter: newest cs.AI / cs.CL / cs.LG papers, capped per run.
+- [x] **[guided]** arXiv adapter: newest cs.AI / cs.CL / cs.LG papers, capped per run.
 - [ ] **[guided]** RSS/Atom adapter (a parser library is **[help ok]**). Start with 3–5 feeds.
 - [ ] **[write]** `canonicalizeUrl()`: lowercase host, strip `utm_*`/tracking params and the trailing slash. **[write]** Unit tests for it.
 - [ ] **[guided]** Idempotent upsert on `canonical_url`. Running the worker twice must not create duplicates.
