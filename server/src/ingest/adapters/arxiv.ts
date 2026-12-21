@@ -1,15 +1,9 @@
-import { XMLParser } from "fast-xml-parser";
+import { fetchText } from "../http.ts";
+import { collapseWhitespace } from "../text.ts";
 import type { Adapter } from "../types.ts";
+import { parseXml } from "../xml.ts";
 
 const RESULT_LIMIT = 50;
-
-const parser = new XMLParser({
-  isArray: (name) => ["entry", "author"].includes(name),
-});
-
-function collapseWhitespace(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
-}
 
 export type ArxivEntry = {
   id: string;
@@ -22,9 +16,7 @@ export type ArxivEntry = {
 export const arxivAdapter: Adapter<ArxivEntry> = {
   fetch: async (source) => {
     const url = `${source.url}?search_query=cat:cs.AI+OR+cat:cs.CL+OR+cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=${RESULT_LIMIT}`;
-    const response = await fetch(url);
-    const xml = await response.text();
-    const parsed = parser.parse(xml);
+    const parsed = parseXml(await fetchText(url));
     return parsed.feed.entry ?? [];
   },
   normalize: (entry) => {

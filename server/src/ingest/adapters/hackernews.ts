@@ -1,29 +1,7 @@
+import { fetchJson } from "../http.ts";
 import type { Adapter } from "../types.ts";
 
 const ITEM_LIMIT = 100;
-
-const AI_KEYWORDS = [
-  "ai",
-  "artificial intelligence",
-  "llm",
-  "llms",
-  "gpt",
-  "claude",
-  "gemini",
-  "openai",
-  "anthropic",
-  "machine learning",
-  "neural network",
-  "transformer",
-  "agent",
-  "agents",
-];
-
-const AI_PATTERN = new RegExp(`\\b(${AI_KEYWORDS.join("|")})\\b`, "i");
-
-function isAboutAi(title: string): boolean {
-  return AI_PATTERN.test(title);
-}
 
 export type HackernewsItem = {
   id: number;
@@ -39,15 +17,13 @@ export type HackernewsItem = {
 
 export const hackernewsAdapter: Adapter<HackernewsItem> = {
   fetch: async (source) => {
-    const response = await fetch(`${source.url}/newstories.json`);
-    const ids: number[] = await response.json();
+    const ids = await fetchJson<number[]>(`${source.url}/newstories.json`);
     const firstIds = ids.slice(0, ITEM_LIMIT);
 
-    const items: (HackernewsItem | null)[] = await Promise.all(
-      firstIds.map(async (id) => {
-        const itemResponse = await fetch(`${source.url}/item/${id}.json`);
-        return itemResponse.json();
-      }),
+    const items = await Promise.all(
+      firstIds.map((id) =>
+        fetchJson<HackernewsItem | null>(`${source.url}/item/${id}.json`),
+      ),
     );
 
     return items.filter((item): item is HackernewsItem => item !== null);
@@ -56,7 +32,6 @@ export const hackernewsAdapter: Adapter<HackernewsItem> = {
     if (item.deleted || item.dead) return null;
     if (item.type !== "story") return null;
     if (!item.title || !item.url) return null;
-    if (!isAboutAi(item.title)) return null;
 
     return {
       external_id: String(item.id),
