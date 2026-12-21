@@ -139,8 +139,8 @@ Deploying on day one means every later stage ships to a real URL.
 
 ## Stage 1: Ingestion worker + read API (Week 1)
 
-- [ ] **[guided]** A source adapter interface: `fetch(source) → RawItem[]`, then `normalize(raw) → Story`.
-- [ ] **[guided]** HN adapter: pull top/new story ids, fetch the items, keep those whose title matches AI keywords.
+- [x] **[guided]** A source adapter interface: `fetch(source) → RawItem[]`, then `normalize(raw) → Story`.
+- [x] **[guided]** HN adapter: pull top/new story ids, fetch the items, keep those whose title matches AI keywords.
 - [ ] **[guided]** arXiv adapter: newest cs.AI / cs.CL / cs.LG papers, capped per run.
 - [ ] **[guided]** RSS/Atom adapter (a parser library is **[help ok]**). Start with 3–5 feeds.
 - [ ] **[write]** `canonicalizeUrl()`: lowercase host, strip `utm_*`/tracking params and the trailing slash. **[write]** Unit tests for it.
