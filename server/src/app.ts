@@ -2,7 +2,7 @@ import express from "express";
 
 const app = express();
 
-app.get("/api/health", (request, response) => {
+app.get("/api/health", (_request, response) => {
   response.json({ ok: true });
 });
 

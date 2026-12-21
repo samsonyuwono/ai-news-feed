@@ -33,7 +33,6 @@ export type HackernewsItem = {
   title?: string;
   url?: string;
   text?: string;
-  score?: number;
   deleted?: boolean;
   dead?: boolean;
 };
