@@ -4,6 +4,7 @@ export type Source = {
   url: string;
   etag: string | null;
   last_modified: string | null;
+  filter_by_keywords: boolean;
 };
 
 export type NormalizedStory = {
