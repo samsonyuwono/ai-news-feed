@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalizeUrl } from "./canonicalize.ts";
+import { canonicalizeUrl } from "../../src/ingest/canonicalize.ts";
 
 describe("canonicalizeUrl", () => {
   it("lowercases the host", () => {
