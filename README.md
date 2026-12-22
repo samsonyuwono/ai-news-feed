@@ -143,8 +143,8 @@ Deploying on day one means every later stage ships to a real URL.
 - [x] **[guided]** HN adapter: pull top/new story ids, fetch the items, keep those whose title matches AI keywords.
 - [x] **[guided]** arXiv adapter: newest cs.AI / cs.CL / cs.LG papers, capped per run.
 - [x] **[guided]** RSS/Atom adapter (a parser library is **[help ok]**). Start with 3–5 feeds.
-- [ ] **[write]** `canonicalizeUrl()`: lowercase host, strip `utm_*`/tracking params and the trailing slash. **[write]** Unit tests for it.
-- [ ] **[guided]** Idempotent upsert on `canonical_url`. Running the worker twice must not create duplicates.
+- [x] **[write]** `canonicalizeUrl()`: lowercase host, strip `utm_*`/tracking params and the trailing slash. **[write]** Unit tests for it.
+- [x] **[guided]** Idempotent upsert on `canonical_url`. Running the worker twice must not create duplicates.
 - [ ] **[write]** Topic tagging: match title/excerpt against each topic's keywords → `story_topics`.
 - [ ] **[guided]** Per-source error handling: one failing source doesn't stop the others. Record `last_status` / `last_error`. Retry with backoff + jitter.
 - [ ] **[guided]** Use `ETag` / `If-Modified-Since` where a source supports them.
